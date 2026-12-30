@@ -1,0 +1,11 @@
+{
+  "name": "sap-btp-integration-guardrail",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Assess fictional API, event and file integrations for a BTP-style landscape. Independent portfolio demo, not affiliated with SAP.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  }
+}

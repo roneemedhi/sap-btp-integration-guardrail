@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAP BTP Integration Guardrail</title>
+<meta name="description" content="Assess fictional API, event and file integrations for a BTP-style landscape: guardrail scores, control gaps and architecture decision records. Independent portfolio demo, not affiliated with SAP.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27%23059669%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="scanline" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">&gt;_</span>
+    <div>
+      <p class="eyebrow">Integration security console</p>
+      <h1>SAP BTP Integration Guardrail</h1>
+    </div>
+  </div>
+  <button id="themeToggle" type="button" class="btn btn-ghost" aria-pressed="true">Dark theme</button>
+</header>
+
+<p class="banner" role="note">Independent portfolio demo with fictional sample data. Not affiliated with SAP. No real SAP system, data or credentials.</p>
+
+<main class="layout">
+  <section class="panel stats" aria-labelledby="statsHeading">
+    <h2 id="statsHeading" class="panel-title"><span aria-hidden="true">$</span> Landscape posture</h2>
+    <div class="stat-grid">
+      <div class="stat"><span class="stat-value" id="statTotal">0</span><span class="stat-label">Integrations</span></div>
+      <div class="stat"><span class="stat-value" id="statAverage">0</span><span class="stat-label">Average score /100</span></div>
+      <div class="stat"><span class="stat-value danger" id="statCritical">0</span><span class="stat-label">Critical gaps</span></div>
+      <div class="stat"><span class="stat-value warn" id="statHigh">0</span><span class="stat-label">High gaps</span></div>
+    </div>
+    <p class="grade-line" id="gradeLine" aria-live="polite"></p>
+    <div class="toolbar">
+      <label for="gradeFilter">Filter by grade</label>
+      <select id="gradeFilter">
+        <option value="all">All grades</option>
+        <option value="A">Grade A</option>
+        <option value="B">Grade B</option>
+        <option value="C">Grade C</option>
+        <option value="D">Grade D</option>
+        <option value="F">Grade F</option>
+      </select>
+      <button type="button" class="btn" id="copySummary">Copy summary</button>
+      <button type="button" class="btn" id="exportCsv">Export CSV</button>
+      <button type="button" class="btn btn-ghost" id="resetSamples">Reset samples</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="listHeading">
+    <h2 id="listHeading" class="panel-title"><span aria-hidden="true">$</span> Integrations under review</h2>
+    <div id="integrationList" class="card-list"></div>
+    <div id="emptyState" class="empty" hidden>
+      <h3>No integrations match</h3>
+      <p>Nothing sits in this grade right now. Clear the filter, add an integration below, or reset the fictional samples.</p>
+      <button type="button" class="btn" id="clearFilter">Show all grades</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="addHeading">
+    <h2 id="addHeading" class="panel-title"><span aria-hidden="true">$</span> Assess a new integration</h2>
+    <form id="addForm" novalidate>
+      <div class="form-grid">
+        <div class="field field-wide">
+          <label for="f-name">Integration name</label>
+          <input id="f-name" name="name" type="text" autocomplete="off" placeholder="e.g. Delivery Note Events">
+          <p class="error" id="e-name" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-pattern">Pattern</label>
+          <select id="f-pattern" name="pattern">
+            <option value="api">API</option>
+            <option value="event">Event</option>
+            <option value="file">File</option>
+          </select>
+          <p class="error" id="e-pattern" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-source">Source system</label>
+          <input id="f-source" name="source" type="text" autocomplete="off" placeholder="Fictional source">
+          <p class="error" id="e-source" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-target">Target system</label>
+          <input id="f-target" name="target" type="text" autocomplete="off" placeholder="Fictional target">
+          <p class="error" id="e-target" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-sensitivity">Data sensitivity</label>
+          <select id="f-sensitivity" name="sensitivity">
+            <option value="public">Public</option>
+            <option value="internal" selected>Internal</option>
+            <option value="confidential">Confidential</option>
+            <option value="restricted">Restricted</option>
+          </select>
+          <p class="error" id="e-sensitivity" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-auth">Authentication method</label>
+          <select id="f-auth" name="auth">
+            <option value="oauth2">OAuth 2.0</option>
+            <option value="mtls">Mutual TLS</option>
+            <option value="api-key">API key</option>
+            <option value="basic">Basic auth</option>
+            <option value="none">None</option>
+          </select>
+          <p class="error" id="e-auth" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-volumePerDay">Volume per day</label>
+          <input id="f-volumePerDay" name="volumePerDay" type="number" min="0" step="1" inputmode="numeric" placeholder="1000">
+          <p class="error" id="e-volumePerDay" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-errorHandling">Error handling</label>
+          <select id="f-errorHandling" name="errorHandling">
+            <option value="dead-letter-queue">Dead-letter queue</option>
+            <option value="alerting">Alerting</option>
+            <option value="logging">Logging only</option>
+            <option value="none">None</option>
+          </select>
+          <p class="error" id="e-errorHandling" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-monitoring">Monitoring</label>
+          <select id="f-monitoring" name="monitoring">
+            <option value="dashboards-alerts">Dashboards + alerts</option>
+            <option value="basic">Basic</option>
+            <option value="none">None</option>
+          </select>
+          <p class="error" id="e-monitoring" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-idempotency">Idempotency</label>
+          <select id="f-idempotency" name="idempotency">
+            <option value="yes">Yes</option>
+            <option value="partial">Partial</option>
+            <option value="no">No</option>
+          </select>
+          <p class="error" id="e-idempotency" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-retry">Retry strategy</label>
+          <select id="f-retry" name="retry">
+            <option value="exponential-backoff">Exponential backoff</option>
+            <option value="fixed">Fixed interval</option>
+            <option value="unbounded">Unbounded</option>
+            <option value="none">None</option>
+          </select>
+          <p class="error" id="e-retry" hidden></p>
+        </div>
+        <div class="field field-check">
+          <input id="f-containsPII" name="containsPII" type="checkbox">
+          <label for="f-containsPII">Payload contains personal data (PII)</label>
+          <p class="error" id="e-containsPII" hidden></p>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Add and assess integration</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="adrHeading">
+    <h2 id="adrHeading" class="panel-title"><span aria-hidden="true">$</span> Architecture decision record</h2>
+    <p class="hint">Pick “Generate ADR” on any integration above, then copy the record into your design documentation.</p>
+    <label for="adrOutput">Generated ADR (Markdown)</label>
+    <textarea id="adrOutput" rows="16" readonly placeholder="Your ADR will appear here."></textarea>
+    <div class="toolbar">
+      <button type="button" class="btn btn-primary" id="copyAdr">Copy ADR</button>
+      <button type="button" class="btn btn-ghost" id="clearAdr">Clear ADR</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="howHeading">
+    <h2 id="howHeading" class="panel-title"><span aria-hidden="true">$</span> How the guardrail scores</h2>
+    <ul class="how">
+      <li>Authentication 25, error handling 20, monitoring 20, idempotency 15, retry strategy 20. Total 100.</li>
+      <li>Penalties apply when personal or restricted data sits behind weak authentication, or high volume runs unmonitored.</li>
+      <li>Grades: A from 85, B from 70, C from 55, D from 40, F below 40.</li>
+      <li>Everything runs in your browser. Your entries are stored only in this browser’s local storage.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="footer">© Ronee Medhi · <a href="https://productbyronee.me">productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi">LinkedIn</a></footer>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

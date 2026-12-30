@@ -8,7 +8,9 @@ A security-console style tool that scores fictional API, event and file integrat
 
 ## Preview
 
+![Desktop preview](docs/preview-desktop.png)
 
+![Phone preview](docs/preview-phone.png)
 
 ## Overview
 

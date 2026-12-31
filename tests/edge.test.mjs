@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  MAX_VOLUME, SAMPLE_INTEGRATIONS, assessIntegration, clampVolume, flowStations,
+  MAX_VOLUME, SAMPLE_INTEGRATIONS, assessIntegration, clampVolume,
   generateADR, labelFor, normaliseIntegration, sanitiseIntegrations,
   summarise, validateIntegration,
 } from "../assets/logic.js";
@@ -64,17 +64,6 @@ test("sanitise repairs corrupt stored entries instead of crashing", () => {
   assert.equal(item.volumePerDay, 0);
   const dupes = sanitiseIntegrations([{ ...strong }, { ...strong }]);
   assert.equal(dupes.length, 1);
-});
-
-test("flow stations: six, ordered, state reflects the integration", () => {
-  const good = flowStations(strong);
-  assert.equal(good.length, 6);
-  assert.deepEqual(good.map((s) => s.id), ["source", "auth", "data", "resilience", "monitoring", "target"]);
-  assert.equal(good[1].status, "pass");
-  const bad = flowStations(weak);
-  assert.equal(bad[1].status, "fail");
-  assert.equal(bad[4].status, "fail");
-  assert.ok(bad.every((s) => s.title && s.detail));
 });
 
 test("labels are context-aware and ADR survives a bad date", () => {

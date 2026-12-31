@@ -1,6 +1,7 @@
 // Pure logic for SAP BTP Integration Guardrail (fictional portfolio demo).
 // Batch 2 revamp: volume clamping with explanations, storage sanitisation,
-// flow-station states for the 3D walkthrough, context-aware labels.
+// context-aware labels. (3D walkthrough removed 31 Dec 2026: sequential
+// flow, previous UI restored, overlap-free.)
 export const PATTERNS = ["api", "event", "file"];
 export const SENSITIVITIES = ["public", "internal", "confidential", "restricted"];
 export const AUTH_METHODS = ["oauth2", "mtls", "api-key", "basic", "none"];
@@ -176,55 +177,6 @@ export function assessIntegration(item) {
   score = Math.max(0, Math.min(100, Math.round(score)));
   const gaps = controlGaps(item);
   return { score, grade: gradeForScore(score), breakdown, penalties, gaps };
-}
-
-/**
- * Six stations for the integration-flow walkthrough. Each carries a
- * pass / warn / fail state derived from the chosen integration, so the
- * 3D scene, the flat fallback and the guided tour all tell one story.
- */
-export function flowStations(item) {
-  const volume = clampVolume(item.volumePerDay).value ?? 0;
-  const strongAuth = ["oauth2", "mtls"].includes(item.auth);
-  const sensitive = ["confidential", "restricted"].includes(item.sensitivity);
-  const resilience = [item.errorHandling, item.retry, item.idempotency];
-  return [
-    {
-      id: "source", title: "Source system", status: "pass",
-      detail: `${item.source} sends ${labelFor(item.pattern)} traffic, about ${fmt(volume)} messages a day.`,
-    },
-    {
-      id: "auth", title: "Authentication gate",
-      status: strongAuth ? "pass" : item.auth === "none" ? "fail" : "warn",
-      detail: strongAuth
-        ? `${labelFor(item.auth)} proves the caller on every message.`
-        : item.auth === "none"
-          ? "No authentication: anyone who can reach the interface can call it."
-          : `${labelFor(item.auth)} is a weak fit for system-to-system traffic; OAuth 2.0 or mutual TLS is the guardrail.`,
-    },
-    {
-      id: "data", title: "Data guardrail",
-      status: (item.containsPII || sensitive) && !strongAuth ? "fail" : sensitive || item.containsPII ? "warn" : "pass",
-      detail: `${labelFor(item.sensitivity)} data${item.containsPII ? ", including personal data" : ", no personal data"}. ${sensitive || item.containsPII ? "Sensitive payloads need strong auth, minimised fields and a retention rule." : "Low sensitivity keeps the control burden light."}`,
-    },
-    {
-      id: "resilience", title: "Failure handling",
-      status: resilience.includes("none") || item.retry === "unbounded" ? "fail"
-        : item.errorHandling === "dead-letter-queue" && item.retry === "exponential-backoff" && item.idempotency === "yes" ? "pass" : "warn",
-      detail: `${labelFor(item.errorHandling)} for errors, ${labelFor(item.retry).toLowerCase()} retries, idempotency: ${labelFor(item.idempotency).toLowerCase()}. Failures should dead-letter, back off and never double-post.`,
-    },
-    {
-      id: "monitoring", title: "Monitoring",
-      status: item.monitoring === "dashboards-alerts" ? "pass" : item.monitoring === "basic" ? "warn" : "fail",
-      detail: item.monitoring === "none"
-        ? `No monitoring at ${fmt(volume)} messages a day: a stall would go unnoticed.`
-        : `${labelFor(item.monitoring, "monitoring")} monitoring watches throughput, errors and queue depth.`,
-    },
-    {
-      id: "target", title: "Target system", status: "pass",
-      detail: `${item.target} receives the flow. Overall guardrail score ${assessIntegration(item).score}/100, grade ${assessIntegration(item).grade}.`,
-    },
-  ];
 }
 
 export function filterByGrade(list, grade) {

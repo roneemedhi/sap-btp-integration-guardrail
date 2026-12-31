@@ -55,27 +55,6 @@
     <p class="status" id="status" role="status" aria-live="polite"></p>
   </section>
 
-  <section class="panel" aria-labelledby="flowHeading">
-    <h2 id="flowHeading" class="panel-title"><span aria-hidden="true">$</span> Integration flow walkthrough</h2>
-    <p class="hint">Follow one integration through six stations, from source to target. Drag the scene to orbit it, zoom for detail, or use the station list and guided tour. The list below the scene carries exactly the same information.</p>
-    <div class="toolbar">
-      <div class="toolbar-field toolbar-field-grow">
-        <label for="flowSelect">Flow for integration</label>
-        <select id="flowSelect"></select>
-      </div>
-      <button type="button" class="btn" id="tourPrev">Back</button>
-      <button type="button" class="btn btn-primary" id="tourNext">Guided tour: next station</button>
-      <button type="button" class="btn" id="zoomOut" aria-label="Zoom scene out">Zoom out</button>
-      <button type="button" class="btn" id="zoomIn" aria-label="Zoom scene in">Zoom in</button>
-      <button type="button" class="btn btn-ghost" id="flatToggle" aria-pressed="false">Flat view</button>
-    </div>
-    <div class="scene" id="scene">
-      <div class="orbit" id="orbit" aria-hidden="true"></div>
-    </div>
-    <p class="tour-caption" id="tourCaption" aria-live="polite"></p>
-    <ol class="station-list" id="stationList"></ol>
-  </section>
-
   <section class="panel" aria-labelledby="listHeading">
     <h2 id="listHeading" class="panel-title"><span aria-hidden="true">$</span> Integrations under review</h2>
     <div id="integrationList" class="card-list"></div>
